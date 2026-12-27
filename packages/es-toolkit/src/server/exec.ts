@@ -124,6 +124,9 @@ function handleStdin(process: ChildProcess, options: ExecOptions) {
   }
 
   if (typeof options.stdin === 'string') {
+    // A command may exit or close its stdin before reading all of it, as `head` does.
+    // The write then fails, which must not crash the caller; the exit code still reports the outcome.
+    process.stdin?.on('error', () => {});
     process.stdin?.end(options.stdin);
   }
 }

@@ -55,6 +55,14 @@ describe('exec', () => {
     expect(result.exitCode).toBe(0);
   });
 
+  it('does not crash when the command exits without reading all of stdin', async () => {
+    const result = await exec(process.execPath, ['-e', ''], {
+      stdin: 'x'.repeat(10_000_000),
+    });
+
+    expect(result.exitCode).toBe(0);
+  });
+
   it('supports empty stdin strings', async () => {
     const result = await exec(
       process.execPath,
