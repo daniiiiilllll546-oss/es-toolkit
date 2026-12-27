@@ -77,4 +77,13 @@ describe('mapValuesAsync', () => {
     await mapValuesAsync(obj, fn);
     expect(maxRunning).toBe(10);
   });
+
+  it('should keep the key order of the object when later values resolve first', async () => {
+    const result = await mapValuesAsync({ a: 20, b: 0 }, async ms => {
+      await delay(ms);
+      return ms;
+    });
+
+    expect(Object.keys(result)).toEqual(['a', 'b']);
+  });
 });

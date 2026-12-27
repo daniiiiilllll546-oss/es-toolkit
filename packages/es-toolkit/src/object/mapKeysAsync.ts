@@ -34,12 +34,19 @@ export async function mapKeysAsync<T extends Record<PropertyKey, any>, K extends
     getNewKey = limitAsync(getNewKey, options.concurrency);
   }
 
-  await Promise.all(
+  const entries = await Promise.all(
     keys.map(async key => {
       const value = object[key];
-      result[await getNewKey(value, key, object)] = value;
+      return [await getNewKey(value, key, object), value] as const;
     })
   );
+
+  // Assign after everything resolves, so that like `mapKeys`, key order and the winner of
+  // a duplicate key follow `object` rather than completion order.
+  for (let i = 0; i < entries.length; i++) {
+    const [newKey, value] = entries[i];
+    result[newKey] = value;
+  }
 
   return result;
 }

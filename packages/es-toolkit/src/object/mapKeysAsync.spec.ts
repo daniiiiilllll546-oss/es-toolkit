@@ -73,4 +73,17 @@ describe('mapKeysAsync', () => {
     await mapKeysAsync(obj, fn);
     expect(maxRunning).toBe(10);
   });
+
+  it('should order keys and resolve duplicates like mapKeys when later keys resolve first', async () => {
+    const result = await mapKeysAsync({ a: 20, b: 0, c: 10, d: 0 }, async (ms, key) => {
+      await delay(ms);
+      return key === 'a' || key === 'c' ? 'duplicate' : key;
+    });
+
+    expect(Object.entries(result)).toEqual([
+      ['duplicate', 10],
+      ['b', 0],
+      ['d', 0],
+    ]);
+  });
 });

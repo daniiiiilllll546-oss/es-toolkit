@@ -35,11 +35,12 @@ export async function mapValuesAsync<T extends object, K extends keyof T, V>(
     getNewValue = limitAsync(getNewValue, options.concurrency);
   }
 
-  await Promise.all(
-    keys.map(async key => {
-      result[key] = await getNewValue(object[key], key, object);
-    })
-  );
+  const values = await Promise.all(keys.map(async key => getNewValue(object[key], key, object)));
+
+  // Assign after everything resolves, so the key order follows `object` rather than completion order.
+  for (let i = 0; i < keys.length; i++) {
+    result[keys[i]] = values[i];
+  }
 
   return result;
 }
